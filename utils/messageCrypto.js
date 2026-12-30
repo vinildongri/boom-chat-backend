@@ -38,7 +38,7 @@ function getEncryptionKey() {
 
   return crypto
     .createHash('sha256')
-    .update(`roomtalk:message-encryption:v1:${jwtSecret}`)
+    .update(`BoomChat:message-encryption:v1:${jwtSecret}`)
     .digest();
 }
 
