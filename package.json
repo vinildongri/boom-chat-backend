@@ -1,0 +1,39 @@
+{
+  "name": "boomchat-backend",
+  "version": "1.0.0",
+  "description": "Production-ready real-time chat backend API and Socket.io server for BoomChat",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "test": "node --test tests/auth.test.js",
+    "decrypt": "node utils/decrypt.js"
+  },
+  "keywords": [
+    "chat",
+    "realtime",
+    "express",
+    "socket.io",
+    "mongodb",
+    "mongoose",
+    "jwt"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "multer": "^2.5.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
