@@ -11,12 +11,18 @@ const ALLOWED_MIME_TYPES = new Map([
   ['video/webm', { mediaType: 'video', ext: '.webm', maxBytes: 50 * 1024 * 1024 }],
   ['video/quicktime', { mediaType: 'video', ext: '.mov', maxBytes: 50 * 1024 * 1024 }],
   ['video/ogg', { mediaType: 'video', ext: '.ogv', maxBytes: 50 * 1024 * 1024 }],
-  // Audio / Voice notes
+  // Audio / Voice notes (includes Android MediaRecorder MIME variants)
   ['audio/mpeg', { mediaType: 'audio', ext: '.mp3', maxBytes: 20 * 1024 * 1024 }],
   ['audio/mp4', { mediaType: 'audio', ext: '.m4a', maxBytes: 20 * 1024 * 1024 }],
+  ['audio/x-m4a', { mediaType: 'audio', ext: '.m4a', maxBytes: 20 * 1024 * 1024 }],
+  ['audio/mp4a-latm', { mediaType: 'audio', ext: '.m4a', maxBytes: 20 * 1024 * 1024 }],
+  ['audio/aac', { mediaType: 'audio', ext: '.aac', maxBytes: 20 * 1024 * 1024 }],
   ['audio/ogg', { mediaType: 'audio', ext: '.ogg', maxBytes: 20 * 1024 * 1024 }],
   ['audio/webm', { mediaType: 'audio', ext: '.weba', maxBytes: 20 * 1024 * 1024 }],
   ['audio/wav', { mediaType: 'audio', ext: '.wav', maxBytes: 20 * 1024 * 1024 }],
+  ['audio/x-wav', { mediaType: 'audio', ext: '.wav', maxBytes: 20 * 1024 * 1024 }],
+  ['audio/3gpp', { mediaType: 'audio', ext: '.3gp', maxBytes: 20 * 1024 * 1024 }],
+  ['audio/amr', { mediaType: 'audio', ext: '.amr', maxBytes: 20 * 1024 * 1024 }],
   // Documents
   ['application/pdf', { mediaType: 'file', ext: '.pdf', maxBytes: 20 * 1024 * 1024 }],
   ['text/plain', { mediaType: 'file', ext: '.txt', maxBytes: 5 * 1024 * 1024 }],
@@ -52,6 +58,8 @@ function uploadSingleMedia(req, res, next) {
     { name: 'photo', maxCount: 1 },
     { name: 'video', maxCount: 1 },
     { name: 'image', maxCount: 1 },
+    { name: 'audio', maxCount: 1 },
+    { name: 'voice', maxCount: 1 },
   ]);
 
   middleware(req, res, (err) => {
@@ -72,6 +80,8 @@ function uploadSingleMedia(req, res, next) {
       files.photo?.[0] ||
       files.video?.[0] ||
       files.image?.[0] ||
+      files.audio?.[0] ||
+      files.voice?.[0] ||
       null;
 
     if (!file) {

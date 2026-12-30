@@ -131,6 +131,11 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
+    fcmTokens: {
+      type: [String],
+      default: [],
+      select: false,
+    },
     passwordChangedAt: {
       type: Date,
       default: null,
@@ -151,6 +156,7 @@ const userSchema = new mongoose.Schema(
         delete ret.resetOtpAttempts;
         delete ret.resetOtpLastSentAt;
         delete ret.refreshTokenHash;
+        delete ret.fcmTokens;
         delete ret.blockedUsers;
         delete ret.dmRequests;
         delete ret.approvedDmUsers;

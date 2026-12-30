@@ -529,6 +529,42 @@ const openApiSpec = {
         responses: { 200: { description: 'Request handled; returns created DM room on approve' } },
       },
     },
+    '/api/v1/users/fcm-token': {
+      post: {
+        tags: ['Users'],
+        summary: 'Register device FCM token for killed-app notifications & incoming calls',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['token'],
+                properties: { token: { type: 'string' } },
+              },
+            },
+          },
+        },
+        responses: { 200: { description: 'FCM token registered' }, 400: { description: 'Invalid token' } },
+      },
+      delete: {
+        tags: ['Users'],
+        summary: 'Unregister device FCM token on logout (clears all if omitted)',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: { token: { type: 'string' } },
+              },
+            },
+          },
+        },
+        responses: { 200: { description: 'FCM token removed' } },
+      },
+    },
     // ======================== ROOMS ========================
     '/api/v1/rooms': {
       get: {

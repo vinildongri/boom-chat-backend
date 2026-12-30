@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import Room from '../models/Room.js';
 import Message from '../models/Message.js';
 import { decryptText } from './messageCrypto.js';
+import { sendDataPushToUser, sendDataPushToUsers } from './pushService.js';
 
 const DELETED_MESSAGE_TEXT = 'This message was deleted';
 const CALL_RING_TIMEOUT_MS = 45 * 1000; // 45s auto-miss timeout
@@ -953,6 +954,20 @@ function initializeChatSocket(io) {
               avatarColor: socket.user.avatarColor,
             },
           });
+
+          // High-priority FCM data push so killed/swiped Android apps still notify
+          sendDataPushToUser(mid, {
+            kind: 'message',
+            roomId,
+            roomName: direct ? socket.user.username : room.name,
+            isDirect: String(direct),
+            senderId: userId,
+            senderName: socket.user.username,
+            messageId: messagePayload.id,
+            messageType: messagePayload.type,
+            text: messagePayload.text.slice(0, 200),
+            unreadCount: String(unreadCount),
+          }).catch(() => {});
         }
 
         if (typeof callback === 'function') {
@@ -1121,6 +1136,18 @@ function initializeChatSocket(io) {
             caller: socket.user,
           });
         }
+        // High-priority FCM data push to wake killed/swiped Android devices for incoming calls
+        sendDataPushToUsers(Array.from(notifiedUserIds), {
+          kind: 'call',
+          callId: serialized.callId,
+          roomId,
+          roomName: serialized.roomName,
+          isDirect: String(direct),
+          callerId: userId,
+          callerName: socket.user.username,
+          callType,
+        }).catch(() => {});
+
         // Also show "Join call" banner for everyone in the room
         io.to(roomId).emit('call:activeUpdated', { roomId, activeCall: serialized });
 

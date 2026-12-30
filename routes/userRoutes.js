@@ -8,6 +8,8 @@ import {
   unblockUser,
   getDmRequests,
   handleDmRequest,
+  registerFcmToken,
+  unregisterFcmToken,
 } from '../controllers/userController.js';
 import protect from '../middleware/authMiddleware.js';
 
@@ -23,6 +25,8 @@ router.patch('/privacy', updatePrivacy);
 router.get('/blocked', getBlockedUsers);
 router.get('/dm-requests', getDmRequests);
 router.post('/dm-requests/:fromUserId', handleDmRequest);
+router.post('/fcm-token', registerFcmToken);
+router.delete('/fcm-token', unregisterFcmToken);
 
 // Block / unblock
 router.post('/:userId/block', blockUser);

@@ -13,6 +13,7 @@ import {
   getActiveCallForRoom,
 } from '../utils/chatSocket.js';
 import { saveUploadedMedia, deleteUploadedMedia } from '../utils/mediaUpload.js';
+import { sendDataPushToUser } from '../utils/pushService.js';
 
 const DELETED_MESSAGE_TEXT = 'This message was deleted';
 const USER_PUBLIC_FIELDS = 'username email avatarColor bio isPrivateAccount isOnline lastSeen';
@@ -1622,6 +1623,10 @@ async function sendMediaMessage(req, res, next) {
     }
 
     const uploadedMedia = await saveUploadedMedia(file, mediaRule, req);
+    const parsedDuration = Number(req.body?.duration);
+    if (Number.isFinite(parsedDuration) && parsedDuration >= 0) {
+      uploadedMedia.duration = Math.round(parsedDuration * 10) / 10;
+    }
 
     const memberIds = Array.from(
       new Set([
@@ -1687,6 +1692,27 @@ async function sendMediaMessage(req, res, next) {
             avatarColor: req.user.avatarColor,
           },
         });
+
+        sendDataPushToUser(mid, {
+          kind: 'message',
+          roomId,
+          roomName: direct ? req.user.username : room.name,
+          isDirect: String(direct),
+          senderId: userId,
+          senderName: req.user.username,
+          messageId: messagePayload.id,
+          messageType: messagePayload.type,
+          text:
+            messagePayload.text ||
+            (messagePayload.type === 'image'
+              ? '📷 Photo'
+              : messagePayload.type === 'video'
+                ? '🎥 Video'
+                : messagePayload.type === 'audio'
+                  ? '🎤 Voice message'
+                  : '📎 Document'),
+          unreadCount: String(unreadCount),
+        }).catch(() => {});
       }
     }
 

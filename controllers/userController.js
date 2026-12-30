@@ -460,6 +460,65 @@ async function handleDmRequest(req, res, next) {
   }
 }
 
+/**
+ * POST /api/v1/users/fcm-token
+ * Registers an Android/device FCM token for killed-app notifications & incoming calls.
+ */
+async function registerFcmToken(req, res, next) {
+  try {
+    const token = typeof req.body?.token === 'string' ? req.body.token.trim() : '';
+    if (!token || token.length < 16 || token.length > 4096) {
+      return res.status(400).json({ message: 'A valid FCM token is required.' });
+    }
+
+    // Remove this token from any other user account on the same shared device
+    await User.updateMany(
+      { _id: { $ne: req.user._id }, fcmTokens: token },
+      { $pull: { fcmTokens: token } }
+    );
+
+    await User.updateOne(
+      { _id: req.user._id },
+      { $addToSet: { fcmTokens: token } }
+    );
+
+    return res.status(200).json({ message: 'FCM token registered successfully.' });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * DELETE /api/v1/users/fcm-token
+ * Unregisters an FCM token on logout (or clears all tokens if body.token is omitted).
+ */
+async function unregisterFcmToken(req, res, next) {
+  try {
+    const token =
+      typeof req.body?.token === 'string'
+        ? req.body.token.trim()
+        : typeof req.query?.token === 'string'
+          ? req.query.token.trim()
+          : '';
+
+    if (token) {
+      await User.updateOne(
+        { _id: req.user._id },
+        { $pull: { fcmTokens: token } }
+      );
+    } else {
+      await User.updateOne(
+        { _id: req.user._id },
+        { $set: { fcmTokens: [] } }
+      );
+    }
+
+    return res.status(200).json({ message: 'FCM token removed successfully.' });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 export {
   getUsers,
   getNotificationsSummary,
@@ -469,4 +528,6 @@ export {
   unblockUser,
   getDmRequests,
   handleDmRequest,
+  registerFcmToken,
+  unregisterFcmToken,
 };
